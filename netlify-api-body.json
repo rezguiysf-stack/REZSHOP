@@ -1,0 +1,10 @@
+{
+  "site_id": "cd118af2-af31-4328-93a1-0a81228fdef4",
+  "repo": {
+    "provider": "github",
+    "repo": "rezguiysf-stack/rezshop",
+    "branch": "master",
+    "cmd": "npx prisma generate && next build",
+    "dir": ".next"
+  }
+}

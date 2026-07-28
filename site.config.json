@@ -1,0 +1,34 @@
+{
+  "business": {
+    "name": "rezshop",
+    "logo": "/images/logo.png",
+    "tagline": "Streetwear Collection",
+    "type": "clothing",
+    "currency": "DT",
+    "currencySymbol": "DT"
+  },
+  "theme": {
+    "primaryColor": "#F5C242",
+    "secondaryColor": "#D4A017",
+    "accentColor": "#F5C242",
+    "backgroundColor": "#0A0A0A",
+    "textColor": "#FFFFFF",
+    "fontFamily": "Inter"
+  },
+  "features": {
+    "blog": false,
+    "wishlist": false,
+    "reviews": false,
+    "analytics": false,
+    "newsletter": false
+  },
+  "navigation": [
+    { "label": "Accueil", "href": "/" },
+    { "label": "Boutique", "href": "/#products" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  },
+  "adminEmail": "admn@gmail.com"
+}

@@ -1,0 +1,63 @@
+diff --git a/netlify.toml b/netlify.toml
+index 9f8c499..3feb750 100644
+--- a/netlify.toml
++++ b/netlify.toml
+@@ -1,5 +1,5 @@
+ [build]
+-  command = "next build"
++  command = "npx prisma generate && npx prisma db push && next build"
+   publish = ".next"
+ 
+ [functions]
+diff --git a/package.json b/package.json
+index 2580587..4211a75 100644
+--- a/package.json
++++ b/package.json
+@@ -16,6 +16,7 @@
+     "seed": "tsx prisma/seed.ts"
+   },
+   "dependencies": {
++    "@netlify/blobs": "^10.7.10",
+     "@prisma/client": "5.22.0",
+     "bcryptjs": "^3.0.3",
+     "lucide-react": "^1.24.0",
+diff --git a/src/app/api/upload/route.ts b/src/app/api/upload/route.ts
+index 0de8a7f..7db41c7 100644
+--- a/src/app/api/upload/route.ts
++++ b/src/app/api/upload/route.ts
+@@ -1,6 +1,5 @@
+ import { NextRequest, NextResponse } from "next/server";
+-import { writeFile, mkdir } from "fs/promises";
+-import path from "path";
++import { getStore } from "@netlify/blobs";
+ 
+ export async function POST(request: NextRequest) {
+   try {
+@@ -12,18 +11,22 @@ export async function POST(request: NextRequest) {
+     }
+ 
+     const bytes = await file.arrayBuffer();
+-    const buffer = Buffer.from(bytes);
+ 
+     const filename = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
+-    const uploadDir = path.join(process.cwd(), "public", "images", "products");
+ 
+-    await mkdir(uploadDir, { recursive: true });
+-    await writeFile(path.join(uploadDir, filename), buffer);
++    // Netlify Blobs: persistent storage that survives across deploys/functions,
++    // unlike the local filesystem which is read-only/ephemeral in production.
++    const store = getStore({ name: "product-images", consistency: "strong" });
++    await store.set(filename, bytes, {
++      metadata: { contentType: file.type || "application/octet-stream" },
++    });
+ 
+-    const url = `/images/products/${filename}`;
++    // Served back out through our own read route below.
++    const url = `/api/upload/${filename}`;
+ 
+     return NextResponse.json({ success: true, url });
+   } catch (error) {
++    console.error("Upload error:", error);
+     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+   }
+ }
